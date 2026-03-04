@@ -1,0 +1,691 @@
+[
+  {
+    "id": "algol",
+    "label": "ALGOL",
+    "year": 1958,
+    "type": "imperative",
+    "lineage": "C / Systems",
+    "parents": [],
+    "desc": "Introduced block structure and lexical scope. Ancestor of nearly all structured languages.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "c",
+    "label": "C",
+    "year": 1972,
+    "type": "systems",
+    "lineage": "C / Systems",
+    "parents": [
+      "algol"
+    ],
+    "desc": "Designed for Unix. Portable, low-level. Influenced virtually every modern language.",
+    "tried": false,
+    "comfortable": true
+  },
+  {
+    "id": "pascal",
+    "label": "Pascal",
+    "year": 1970,
+    "type": "imperative",
+    "lineage": "C / Systems",
+    "parents": [
+      "algol"
+    ],
+    "desc": "Designed for teaching structured programming. Strong typing, clean syntax.",
+    "tried": false,
+    "comfortable": true
+  },
+  {
+    "id": "cpp",
+    "label": "C++",
+    "year": 1983,
+    "type": "systems",
+    "lineage": "C / Systems",
+    "parents": [
+      "c",
+      "simula"
+    ],
+    "desc": "C with classes, templates, RAII. Enabled OOP in systems programming.",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "ada",
+    "label": "Ada",
+    "year": 1980,
+    "type": "imperative",
+    "lineage": "C / Systems",
+    "parents": [
+      "pascal"
+    ],
+    "desc": "Safety-critical language. Required in aviation and defense. Named after Ada Lovelace.",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "go",
+    "label": "Go",
+    "year": 2009,
+    "type": "systems",
+    "lineage": "C / Systems",
+    "parents": [
+      "c"
+    ],
+    "desc": "Google's answer to C++ complexity. Goroutines for concurrency. Simple, fast compile.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "rust",
+    "label": "Rust",
+    "year": 2010,
+    "type": "systems",
+    "lineage": "C / Systems",
+    "parents": [
+      "c",
+      "cpp",
+      "ocaml"
+    ],
+    "desc": "Memory safety without GC via borrow checker. Systems-level speed + safety.",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "java",
+    "label": "Java",
+    "year": 1995,
+    "type": "oop",
+    "lineage": "C / Systems",
+    "parents": [
+      "cpp"
+    ],
+    "desc": "\"Write once, run anywhere.\" JVM, garbage collection, strong OOP. Enterprise standard.",
+    "tried": false,
+    "comfortable": true
+  },
+  {
+    "id": "csharp",
+    "label": "C#",
+    "year": 2000,
+    "type": "oop",
+    "lineage": "C / Systems",
+    "parents": [
+      "java",
+      "cpp"
+    ],
+    "desc": "Microsoft's Java. .NET ecosystem. LINQ, async/await. Evolved to embrace FP.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "kotlin",
+    "label": "Kotlin",
+    "year": 2011,
+    "type": "modern",
+    "lineage": "C / Systems",
+    "parents": [
+      "java",
+      "scala"
+    ],
+    "desc": "JVM language. Null safety, coroutines. Official Android language since 2017.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "scala",
+    "label": "Scala",
+    "year": 2004,
+    "type": "modern",
+    "lineage": "C / Systems",
+    "parents": [
+      "java",
+      "ml"
+    ],
+    "desc": "Fusion of OOP + FP on JVM. Type inference, pattern matching. Apache Spark written in Scala.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "typescript",
+    "label": "TypeScript",
+    "year": 2012,
+    "type": "modern",
+    "lineage": "C / Systems",
+    "parents": [
+      "js",
+      "csharp"
+    ],
+    "desc": "Typed superset of JavaScript. Structural typing. Dominant in large-scale web development.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "swift",
+    "label": "Swift",
+    "year": 2014,
+    "type": "modern",
+    "lineage": "C / Systems",
+    "parents": [
+      "objc",
+      "rust",
+      "haskell"
+    ],
+    "desc": "Apple's replacement for Obj-C. Value types, optionals, protocol-oriented programming.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "lisp",
+    "label": "LISP",
+    "year": 1958,
+    "type": "functional",
+    "lineage": "LISP Family",
+    "parents": [],
+    "desc": "Second oldest high-level language. Invented recursion, GC, the REPL, and homoiconicity.",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "scheme",
+    "label": "Scheme",
+    "year": 1975,
+    "type": "functional",
+    "lineage": "LISP Family",
+    "parents": [
+      "lisp"
+    ],
+    "desc": "Minimalist LISP dialect. Tail-call optimisation, first-class continuations. CS education staple.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "commonlisp",
+    "label": "Common Lisp",
+    "year": 1984,
+    "type": "functional",
+    "lineage": "LISP Family",
+    "parents": [
+      "lisp"
+    ],
+    "desc": "Industrial LISP standard. Macros, CLOS object system, dynamic typing. Still in production.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "clojure",
+    "label": "Clojure",
+    "year": 2007,
+    "type": "functional",
+    "lineage": "LISP Family",
+    "parents": [
+      "lisp"
+    ],
+    "desc": "LISP for the JVM. Immutable data structures, STM concurrency, seamless Java interop.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "racket",
+    "label": "Racket",
+    "year": 1994,
+    "type": "functional",
+    "lineage": "LISP Family",
+    "parents": [
+      "scheme"
+    ],
+    "desc": "Language-oriented programming. Used to build new languages. Grew from Scheme.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "ml",
+    "label": "ML",
+    "year": 1973,
+    "type": "functional",
+    "lineage": "ML / Types",
+    "parents": [],
+    "desc": "Meta Language. Pioneered Hindley-Milner type inference and pattern matching.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "sml",
+    "label": "Standard ML",
+    "year": 1983,
+    "type": "functional",
+    "lineage": "ML / Types",
+    "parents": [
+      "ml"
+    ],
+    "desc": "Formal ML specification. Modules, functors. Used in proof assistants and compilers.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "ocaml",
+    "label": "OCaml",
+    "year": 1996,
+    "type": "functional",
+    "lineage": "ML / Types",
+    "parents": [
+      "ml",
+      "sml"
+    ],
+    "desc": "ML with objects and efficient native compilation. Used at Jane Street. Influenced Rust.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "haskell",
+    "label": "Haskell",
+    "year": 1990,
+    "type": "functional",
+    "lineage": "ML / Types",
+    "parents": [
+      "ml"
+    ],
+    "desc": "Pure functional, lazy evaluation, monads, typeclasses. Perpetually influences production languages.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "fsharp",
+    "label": "F#",
+    "year": 2005,
+    "type": "functional",
+    "lineage": "ML / Types",
+    "parents": [
+      "ocaml"
+    ],
+    "desc": "OCaml-inspired on .NET. Discriminated unions, computation expressions, type providers.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "elm",
+    "label": "Elm",
+    "year": 2012,
+    "type": "functional",
+    "lineage": "ML / Types",
+    "parents": [
+      "haskell"
+    ],
+    "desc": "Purely functional UI language. The Elm Architecture inspired Redux. No runtime exceptions.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "purescript",
+    "label": "PureScript",
+    "year": 2013,
+    "type": "functional",
+    "lineage": "ML / Types",
+    "parents": [
+      "haskell"
+    ],
+    "desc": "Strongly-typed Haskell-like that compiles to JavaScript. Row polymorphism, strict evaluation.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "reason",
+    "label": "ReasonML",
+    "year": 2016,
+    "type": "modern",
+    "lineage": "ML / Types",
+    "parents": [
+      "ocaml"
+    ],
+    "desc": "OCaml with JS-friendly syntax. Compiles to JS via BuckleScript/Melange.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "simula",
+    "label": "Simula",
+    "year": 1967,
+    "type": "oop",
+    "lineage": "OOP Family",
+    "parents": [],
+    "desc": "Invented classes, objects, and inheritance for simulation. The direct ancestor of OOP.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "smalltalk",
+    "label": "Smalltalk",
+    "year": 1972,
+    "type": "oop",
+    "lineage": "OOP Family",
+    "parents": [
+      "simula"
+    ],
+    "desc": "Pure OOP — everything is an object. Invented the GUI, MVC, and live programming.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "objc",
+    "label": "Objective-C",
+    "year": 1984,
+    "type": "oop",
+    "lineage": "OOP Family",
+    "parents": [
+      "c",
+      "smalltalk"
+    ],
+    "desc": "C with Smalltalk-style messaging. Apple's primary language for 30 years. Dynamic dispatch.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "self",
+    "label": "Self",
+    "year": 1987,
+    "type": "oop",
+    "lineage": "OOP Family",
+    "parents": [
+      "smalltalk"
+    ],
+    "desc": "Prototype-based OOP (no classes). Directly inspired JavaScript's prototype model and V8's JIT.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "ruby",
+    "label": "Ruby",
+    "year": 1995,
+    "type": "scripting",
+    "lineage": "OOP Family",
+    "parents": [
+      "smalltalk",
+      "perl"
+    ],
+    "desc": "Designed for programmer happiness. Pure OOP, everything is an object. Rails shaped web development.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "perl",
+    "label": "Perl",
+    "year": 1987,
+    "type": "scripting",
+    "lineage": "Scripting / Web",
+    "parents": [
+      "c"
+    ],
+    "desc": "\"Practical Extraction & Report Language.\" Regex powerhouse, sysadmin glue. TMTOWTDI.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "python",
+    "label": "Python",
+    "year": 1991,
+    "type": "scripting",
+    "lineage": "Scripting / Web",
+    "parents": [
+      "c",
+      "perl"
+    ],
+    "desc": "Readability first. Multi-paradigm. Dominant language for AI, ML, and data science.",
+    "tried": false,
+    "comfortable": true
+  },
+  {
+    "id": "php",
+    "label": "PHP",
+    "year": 1994,
+    "type": "scripting",
+    "lineage": "Scripting / Web",
+    "parents": [
+      "perl"
+    ],
+    "desc": "Hypertext Preprocessor. Embedded in HTML. Powers ~75% of the web including WordPress.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "js",
+    "label": "JavaScript",
+    "year": 1995,
+    "type": "scripting",
+    "lineage": "Scripting / Web",
+    "parents": [
+      "c",
+      "self",
+      "perl"
+    ],
+    "desc": "Created in 10 days for Netscape. Prototype-based OOP. The only language native to browsers.",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "lua",
+    "label": "Lua",
+    "year": 1993,
+    "type": "scripting",
+    "lineage": "Scripting / Web",
+    "parents": [
+      "c"
+    ],
+    "desc": "Lightweight embeddable scripting. Used in games (WoW, Roblox), config, and embedded systems.",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "erlang",
+    "label": "Erlang",
+    "year": 1986,
+    "type": "functional",
+    "lineage": "Actor / Concurrent",
+    "parents": [],
+    "desc": "Built for telecom fault tolerance. Actor model, hot code reloading, \"let it crash\" philosophy.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "elixir",
+    "label": "Elixir",
+    "year": 2011,
+    "type": "modern",
+    "lineage": "Actor / Concurrent",
+    "parents": [
+      "erlang",
+      "ruby"
+    ],
+    "desc": "Ruby-like syntax on the BEAM VM. Pattern matching, macros, Phoenix framework.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "fortran",
+    "label": "FORTRAN",
+    "year": 1957,
+    "type": "imperative",
+    "lineage": "Early / Logic",
+    "parents": [],
+    "desc": "First high-level language. Designed for scientific computing. Still used in HPC today.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "cobol",
+    "label": "COBOL",
+    "year": 1959,
+    "type": "imperative",
+    "lineage": "Early / Logic",
+    "parents": [
+      "fortran"
+    ],
+    "desc": "Designed for business data processing. English-like syntax. Still runs trillions in transactions.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "prolog",
+    "label": "Prolog",
+    "year": 1972,
+    "type": "functional",
+    "lineage": "Early / Logic",
+    "parents": [],
+    "desc": "Logic programming language. Declare facts and rules; query conclusions. AI and NLP uses.",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "sql",
+    "label": "SQL",
+    "year": 1974,
+    "type": "imperative",
+    "lineage": "Early / Logic",
+    "parents": [
+      "cobol"
+    ],
+    "desc": "Structured Query Language. Declarative relational data queries. Still the lingua franca of databases.",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "basic_1772375711358",
+    "label": "BASIC",
+    "year": 1964,
+    "type": "imperative",
+    "lineage": "Early / Logic",
+    "parents": [
+      "fortran"
+    ],
+    "desc": "",
+    "tried": false,
+    "comfortable": true
+  },
+  {
+    "id": "visualbasic_1772375765586",
+    "label": "Visual Basic",
+    "year": 1991,
+    "type": "modern",
+    "lineage": "Early / Logic",
+    "parents": [
+      "basic_1772375711358"
+    ],
+    "desc": "",
+    "tried": false,
+    "comfortable": true
+  },
+  {
+    "id": "8086assembly_1772375920352",
+    "label": "8086 Assembly",
+    "year": 1979,
+    "type": "systems",
+    "lineage": "C / Systems",
+    "parents": [],
+    "desc": "",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "delphi_1772376037404",
+    "label": "Delphi",
+    "year": 1995,
+    "type": "modern",
+    "lineage": "C / Systems",
+    "parents": [
+      "pascal"
+    ],
+    "desc": "Visual Pascal, essentially",
+    "tried": false,
+    "comfortable": true
+  },
+  {
+    "id": "apl",
+    "label": "APL",
+    "year": 1966,
+    "type": "functional",
+    "lineage": "Array / Notation",
+    "parents": [],
+    "desc": "A Programming Language. Iverson's mathematical notation made executable. Array-first, symbolic, terse. Grandmother of all array languages.",
+    "tried": true,
+    "comfortable": false
+  },
+  {
+    "id": "matlab",
+    "label": "MATLAB",
+    "year": 1984,
+    "type": "imperative",
+    "lineage": "Array / Notation",
+    "parents": [
+      "fortran"
+    ],
+    "desc": "Matrix Laboratory. Array-first scientific computing. Dominant in engineering and numerical analysis. Drew on APL's array worldview.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "j",
+    "label": "J",
+    "year": 1990,
+    "type": "functional",
+    "lineage": "Array / Notation",
+    "parents": [
+      "apl"
+    ],
+    "desc": "Iverson's redesign of APL using ASCII. Tacit (point-free) programming, rank polymorphism. Distilled APL to its mathematical core.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "k",
+    "label": "K",
+    "year": 1993,
+    "type": "functional",
+    "lineage": "Array / Notation",
+    "parents": [
+      "apl",
+      "j"
+    ],
+    "desc": "Arthur Whitney's terse array language. Extreme performance, minimal syntax. Foundation of financial data systems.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "q",
+    "label": "Q / kdb+",
+    "year": 2003,
+    "type": "functional",
+    "lineage": "Array / Notation",
+    "parents": [
+      "k"
+    ],
+    "desc": "K with an English-friendly layer. kdb+ is the dominant time-series database in high-frequency trading.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "r",
+    "label": "R",
+    "year": 1993,
+    "type": "scripting",
+    "lineage": "Array / Notation",
+    "parents": [
+      "fortran",
+      "apl"
+    ],
+    "desc": "Statistical computing language. Vectorised operations inherited from APL via S. Dominant in data science and academia.",
+    "tried": false,
+    "comfortable": false
+  },
+  {
+    "id": "eiffel_1772377283540",
+    "label": "Eiffel",
+    "year": 1985,
+    "type": "oop",
+    "lineage": "OOP Family",
+    "parents": [
+      "smalltalk"
+    ],
+    "desc": "",
+    "tried": true,
+    "comfortable": false
+  }
+]

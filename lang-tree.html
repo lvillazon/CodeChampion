@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Tech Tree</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #07090c;
+  --surface: #0d1117;
+  --surface2: #111820;
+  --border: #1c2a38;
+  --border2: #243040;
+  --text: #b8ccd8;
+  --text-dim: #4a6070;
+  --text-bright: #ddeeff;
+  --gold: #e8b84b;
+  --gold-dim: #8a6a20;
+  --c-systems:    #3b9eff;
+  --c-imperative: #ffaa33;
+  --c-functional: #cc66ff;
+  --c-scripting:  #33dd88;
+  --c-oop:        #ffcc55;
+  --c-modern:     #ff6633;
+  --s-untried:    #1c2a38;
+  --s-tried:      rgba(255,255,255,0.08);
+  --s-comfortable: rgba(255,255,255,0.13);
+  --node-w: 112px;
+  --node-h: 54px;
+  --tier-gap: 72px;
+  --node-gap: 18px;
+  --panel-w: 400px;
+}
+
+/* ── LIGHT MODE ────────────────────────────────────── */
+body.light {
+  --bg: #f0f2f5;
+  --surface: #ffffff;
+  --surface2: #f5f7fa;
+  --border: #d0d8e4;
+  --border2: #b8c8d8;
+  --text: #334455;
+  --text-dim: #8899aa;
+  --text-bright: #112233;
+  --gold: #b07820;
+  --gold-dim: #c89030;
+  --s-untried: #e4eaf2;
+  --s-tried: rgba(0,0,0,0.05);
+  --s-comfortable: rgba(0,0,0,0.08);
+}
+body.light #topbar h1 { text-shadow: 0 0 20px rgba(176,120,32,0.25); }
+body.light #legend { background: rgba(255,255,255,0.6); }
+body.light #tooltip { background: rgba(248,250,252,0.98); box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+body.light .lang-node.untried .node-bg { opacity: 0.6; }
+
+/* smooth theme transitions */
+html { transition: background 0.25s ease; }
+#topbar, #legend, .cat-toolbar, #tooltip, #modal { transition: background 0.25s ease, border-color 0.25s ease; }
+.lang-node .node-bg { transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.2s ease, opacity 0.25s ease; }
+.btn, .form-row input, .form-row select, .form-row textarea { transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; overflow: hidden; }
+
+/* ── SCANLINES ─────────────────────────────────────── */
+body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.06) 3px, rgba(0,0,0,0.06) 4px);
+}
+
+/* ── LAYOUT ────────────────────────────────────────── */
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ── TOPBAR ────────────────────────────────────────── */
+#topbar {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 0;
+  height: 52px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  z-index: 100;
+}
+#topbar h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 14px; font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(232,184,75,0.35);
+  margin-right: 28px;
+  white-space: nowrap;
+}
+.tab-btn {
+  height: 52px; padding: 0 18px;
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--text-dim); font-family: 'Rajdhani', sans-serif;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.topbar-icon-btn {
+  height: 28px; padding: 0 10px;
+  background: none; border: 1px solid var(--border);
+  border-radius: 3px; color: var(--text-dim); cursor: pointer;
+  font-family: 'Rajdhani', sans-serif; font-size: 11px;
+  font-weight: 600; letter-spacing: 0.08em;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.topbar-icon-btn:hover { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+
+.stat-pill {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; letter-spacing: 0.08em; color: var(--text-dim);
+}
+.stat-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ── MAIN AREA ─────────────────────────────────────── */
+#main { flex: 1; display: flex; overflow: hidden; position: relative; }
+
+/* ── TREE VIEW ─────────────────────────────────────── */
+#tree-view {
+  flex: 1; overflow: auto; padding: 28px 32px 60px;
+  display: flex; flex-direction: column; gap: 0;
+}
+
+/* ── LINEAGE ROW ───────────────────────────────────── */
+.lineage-row {
+  display: flex; align-items: flex-start;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.lineage-label {
+  flex-shrink: 0; width: 140px;
+  padding-top: 16px; padding-right: 18px;
+  text-align: right;
+}
+.lineage-label .l-name {
+  font-family: 'Cinzel', serif;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  line-height: 1.3;
+}
+.lineage-label .l-sub {
+  font-size: 9px; color: var(--text-dim);
+  margin-top: 3px; letter-spacing: 0.06em; line-height: 1.4;
+}
+
+.lineage-track {
+  flex: 1; position: relative; overflow: visible;
+}
+.lineage-track svg.connectors {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow: visible; pointer-events: none; z-index: 1;
+}
+
+.tiers-flex {
+  display: flex; align-items: flex-start;
+  gap: var(--tier-gap);
+  position: relative; z-index: 2;
+  padding-bottom: 8px;
+}
+
+.tier-col {
+  display: flex; flex-direction: column;
+  align-items: center;
+  gap: var(--node-gap);
+}
+
+/* ── LANGUAGE NODE ─────────────────────────────────── */
+.lang-node {
+  width: var(--node-w);
+  height: var(--node-h);
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+  flex-shrink: 0;
+}
+.lang-node:hover { transform: scale(1.05); z-index: 10; }
+
+.node-bg {
+  position: absolute; inset: 0;
+  border-radius: 3px;
+  border: 1.5px solid var(--type-color);
+  background: var(--node-bg, var(--s-untried));
+  transition: box-shadow 0.2s, background 0.2s;
+}
+.lang-node:hover .node-bg {
+  box-shadow: 0 0 18px -3px var(--type-color);
+}
+/* comfortable glow */
+.lang-node.comfortable .node-bg {
+  background: var(--s-comfortable);
+  box-shadow: 0 0 12px -4px var(--type-color);
+}
+/* tried */
+.lang-node.tried .node-bg {
+  background: var(--s-tried);
+}
+/* untried = very dim */
+.lang-node.untried .node-bg {
+  opacity: 0.45;
+}
+.lang-node.untried .node-name,
+.lang-node.untried .node-year { opacity: 0.5; }
+
+/* corner accents */
+.node-bg::before, .node-bg::after {
+  content: ''; position: absolute;
+  width: 7px; height: 7px;
+  border-color: var(--type-color);
+  border-style: solid; opacity: 0.7;
+}
+.node-bg::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.node-bg::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+.node-content {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1px;
+}
+
+.node-name {
+  font-family: 'Cinzel', serif;
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--type-color);
+  line-height: 1.2;
+  text-align: center;
+  padding: 0 6px;
+}
+.node-year {
+  font-size: 9px; color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+/* status badge */
+.node-badge {
+  position: absolute; top: 3px; right: 4px;
+  font-size: 9px; line-height: 1;
+  opacity: 0.85;
+}
+.lang-node.tried .node-badge::after { content: '●'; color: var(--type-color); }
+.lang-node.comfortable .node-badge::after { content: '★'; color: var(--gold); }
+
+/* ── LEGEND ────────────────────────────────────────── */
+#legend {
+  flex-shrink: 0;
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px 20px;
+  padding: 8px 32px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,0.2);
+}
+.leg-item {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--text-dim);
+}
+.leg-box {
+  width: 11px; height: 11px; border-radius: 2px;
+  border: 1.5px solid;
+}
+.leg-sep { width: 1px; height: 16px; background: var(--border); }
+.leg-status { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text-dim); }
+.leg-status span { font-size: 12px; }
+
+/* ── CATALOGUE VIEW ────────────────────────────────── */
+#catalogue-view {
+  flex: 1; display: none; overflow: hidden;
+  flex-direction: column;
+}
+#catalogue-view.active { display: flex; }
+#tree-view.active { display: flex; flex-direction: column; }
+
+.cat-toolbar {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.search-wrap {
+  flex: 1; position: relative;
+}
+.search-wrap input {
+  width: 100%; height: 34px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 3px; color: var(--text-bright);
+  font-family: 'Rajdhani', sans-serif; font-size: 13px;
+  padding: 0 12px 0 34px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-wrap input:focus { border-color: var(--gold-dim); }
+.search-wrap .search-icon {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--text-dim); font-size: 14px; pointer-events: none;
+}
+
+.btn {
+  height: 34px; padding: 0 16px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 3px; color: var(--text); cursor: pointer;
+  font-family: 'Rajdhani', sans-serif; font-size: 12px;
+  font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--border2); color: var(--text-bright); }
+.btn.primary { background: var(--gold-dim); border-color: var(--gold); color: #000; font-weight: 700; }
+.btn.primary:hover { background: var(--gold); }
+.btn.danger { border-color: #c0392b44; color: #e74c3c; }
+.btn.danger:hover { background: rgba(231,76,60,0.15); border-color: #e74c3c; }
+
+/* filter pills */
+.filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-pill {
+  height: 26px; padding: 0 10px;
+  background: none; border: 1px solid var(--border);
+  border-radius: 13px; color: var(--text-dim); cursor: pointer;
+  font-family: 'Rajdhani', sans-serif; font-size: 10px;
+  font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: all 0.12s;
+}
+.filter-pill:hover { border-color: var(--border2); color: var(--text); }
+.filter-pill.active { color: #000; font-weight: 700; }
+
+/* catalogue split */
+.cat-body {
+  flex: 1; display: flex; overflow: hidden;
+}
+
+/* list */
+.cat-list {
+  width: 340px; flex-shrink: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+
+.cat-list-item {
+  display: flex; align-items: center;
+  padding: 10px 16px; gap: 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.cat-list-item:hover { background: var(--surface2); }
+.cat-list-item.selected { background: var(--surface2); border-left: 2px solid var(--gold); padding-left: 14px; }
+
+.cli-color { width: 3px; height: 36px; border-radius: 2px; flex-shrink: 0; }
+.cli-info { flex: 1; min-width: 0; }
+.cli-name { font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600; color: var(--text-bright); }
+.cli-meta { font-size: 10px; color: var(--text-dim); letter-spacing: 0.05em; margin-top: 2px; }
+.cli-status { font-size: 14px; flex-shrink: 0; }
+
+/* edit panel */
+.cat-edit {
+  flex: 1; overflow-y: auto;
+  padding: 24px 28px;
+}
+.cat-edit.empty {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-dim); font-size: 13px; letter-spacing: 0.08em;
+}
+
+.edit-form { max-width: 560px; }
+.edit-form h2 {
+  font-family: 'Cinzel', serif; font-size: 16px; font-weight: 600;
+  color: var(--text-bright); margin-bottom: 20px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.form-row { margin-bottom: 16px; }
+.form-row label {
+  display: block; font-size: 10px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-dim); margin-bottom: 6px;
+}
+.form-row input, .form-row select, .form-row textarea {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 3px; color: var(--text-bright);
+  font-family: 'Rajdhani', sans-serif; font-size: 13px;
+  padding: 8px 12px; outline: none;
+  transition: border-color 0.15s;
+}
+.form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+  border-color: var(--gold-dim);
+}
+.form-row textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+.form-row select option { background: #111820; }
+
+.form-row-inline { display: flex; gap: 12px; }
+.form-row-inline .form-row { flex: 1; }
+
+/* status toggles */
+.status-toggles { display: flex; gap: 10px; }
+.status-toggle {
+  flex: 1; height: 40px; border-radius: 3px;
+  border: 1.5px solid var(--border2);
+  background: var(--surface2); color: var(--text-dim);
+  cursor: pointer; font-family: 'Rajdhani', sans-serif;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; transition: all 0.15s;
+}
+.status-toggle:hover { border-color: var(--border); color: var(--text); }
+.status-toggle.on-tried { background: rgba(184,204,216,0.1); border-color: rgba(184,204,216,0.4); color: var(--text-bright); }
+.status-toggle.on-comfortable { background: rgba(232,184,75,0.12); border-color: var(--gold); color: var(--gold); }
+
+.form-actions {
+  display: flex; gap: 10px; margin-top: 24px;
+  padding-top: 16px; border-top: 1px solid var(--border);
+}
+
+/* parents multi-select area */
+.parents-select {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 3px; padding: 8px;
+  max-height: 160px; overflow-y: auto;
+}
+.parent-option {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 6px; border-radius: 2px; cursor: pointer;
+  transition: background 0.1s;
+}
+.parent-option:hover { background: var(--border); }
+.parent-option input[type=checkbox] { accent-color: var(--gold); cursor: pointer; }
+.parent-option label { font-size: 12px; cursor: pointer; flex: 1; }
+.parent-option .po-year { font-size: 10px; color: var(--text-dim); }
+
+/* ── TOOLTIP ───────────────────────────────────────── */
+#tooltip {
+  position: fixed; z-index: 10000;
+  background: rgba(7,9,12,0.97);
+  border: 1px solid var(--border2);
+  padding: 12px 16px; max-width: 270px;
+  pointer-events: none; opacity: 0;
+  transition: opacity 0.12s;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7);
+}
+#tooltip.show { opacity: 1; }
+.tip-name { font-family: 'Cinzel', serif; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+.tip-meta { font-size: 10px; color: var(--text-dim); margin-top: 2px; letter-spacing: 0.08em; }
+.tip-desc { font-size: 12px; margin-top: 8px; line-height: 1.55; color: rgba(184,204,216,0.85); }
+.tip-status { margin-top: 8px; font-size: 11px; letter-spacing: 0.06em; }
+
+/* ── MODAL ─────────────────────────────────────────── */
+#modal-overlay {
+  position: fixed; inset: 0; z-index: 5000;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
+}
+#modal-overlay.show { display: flex; }
+#modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 28px 32px; width: 480px; max-width: 95vw;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.8);
+}
+#modal h3 {
+  font-family: 'Cinzel', serif; font-size: 15px;
+  color: var(--text-bright); margin-bottom: 20px;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #2e4050; }
+
+/* empty state */
+.empty-list {
+  padding: 40px 20px; text-align: center;
+  color: var(--text-dim); font-size: 12px; letter-spacing: 0.08em;
+}
+
+/* lineage separator */
+.lineage-divider {
+  height: 1px; background: var(--border);
+  margin: 4px 0 24px 140px;
+  opacity: 0.5;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <h1>LANG TREE</h1>
+    <button class="tab-btn active" data-tab="tree">⬡ Tech Tree</button>
+    <button class="tab-btn" data-tab="catalogue">≡ Catalogue</button>
+    <div class="topbar-right">
+      <div class="stat-pill">
+        <div class="dot" style="background:rgba(184,204,216,0.6)"></div>
+        <span id="stat-tried-n">0</span> tried
+      </div>
+      <div class="stat-pill">
+        <div class="dot" style="background:var(--gold)"></div>
+        <span id="stat-comfortable-n">0</span> comfortable
+      </div>
+      <div class="stat-pill">
+        <div class="dot" style="background:var(--border2)"></div>
+        <span id="stat-total-n">0</span> total
+      </div>
+      <div style="width:1px;height:20px;background:var(--border);margin:0 4px"></div>
+      <button class="topbar-icon-btn" id="btn-theme" title="Toggle light/dark mode">🌙</button>
+      <button class="topbar-icon-btn" id="btn-export" title="Export catalogue as JSON">↑ Export</button>
+      <button class="topbar-icon-btn" id="btn-import" title="Import catalogue from JSON">↓ Import</button>
+      <input type="file" id="import-file-input" accept=".json" style="display:none">
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- TREE VIEW -->
+    <div id="tree-view" class="active">
+      <div id="legend">
+        <div class="leg-item"><div class="leg-box" style="border-color:var(--c-systems);background:rgba(59,158,255,0.1)"></div>Systems</div>
+        <div class="leg-item"><div class="leg-box" style="border-color:var(--c-imperative);background:rgba(255,170,51,0.1)"></div>Imperative</div>
+        <div class="leg-item"><div class="leg-box" style="border-color:var(--c-functional);background:rgba(204,102,255,0.1)"></div>Functional</div>
+        <div class="leg-item"><div class="leg-box" style="border-color:var(--c-scripting);background:rgba(51,221,136,0.1)"></div>Scripting</div>
+        <div class="leg-item"><div class="leg-box" style="border-color:var(--c-oop);background:rgba(255,204,85,0.1)"></div>OOP</div>
+        <div class="leg-item"><div class="leg-box" style="border-color:var(--c-modern);background:rgba(255,102,51,0.1)"></div>Modern</div>
+        <div class="leg-sep"></div>
+        <div class="leg-status"><span style="opacity:0.35">▣</span> Not tried</div>
+        <div class="leg-status"><span>●</span> Tried</div>
+        <div class="leg-status"><span style="color:var(--gold)">★</span> Comfortable</div>
+      </div>
+      <div id="tree-rows" style="flex:1;overflow:auto;padding:28px 32px 60px;"></div>
+    </div>
+
+    <!-- CATALOGUE VIEW -->
+    <div id="catalogue-view">
+      <div class="cat-toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="cat-search" placeholder="Search languages…">
+        </div>
+        <div class="filter-pills" id="filter-pills">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="comfortable">★ Comfortable</button>
+          <button class="filter-pill" data-filter="tried">● Tried</button>
+          <button class="filter-pill" data-filter="untried">Untried</button>
+        </div>
+        <button class="btn primary" id="btn-add-lang">+ Add Language</button>
+      </div>
+      <div class="cat-body">
+        <div class="cat-list" id="cat-list"></div>
+        <div class="cat-edit empty" id="cat-edit">
+          <span>← Select a language to edit</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div id="tooltip">
+  <div class="tip-name" id="tip-name"></div>
+  <div class="tip-meta" id="tip-meta"></div>
+  <div class="tip-desc" id="tip-desc"></div>
+  <div class="tip-status" id="tip-status"></div>
+</div>
+
+<!-- ADD LANGUAGE MODAL -->
+<div id="modal-overlay">
+  <div id="modal">
+    <h3 id="modal-title">Add Language</h3>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DEFAULT DATA
+// ═══════════════════════════════════════════════════════
+const DEFAULT_LANGUAGES = [
+  // SYSTEMS / C FAMILY
+  { id:'algol',       label:'ALGOL',        year:1958, type:'imperative', lineage:'C / Systems',    parents:[],               desc:'Introduced block structure and lexical scope. Ancestor of nearly all structured languages.',                tried:false, comfortable:false },
+  { id:'c',           label:'C',            year:1972, type:'systems',    lineage:'C / Systems',    parents:['algol'],         desc:'Designed for Unix. Portable, low-level. Influenced virtually every modern language.',                      tried:false, comfortable:false },
+  { id:'pascal',      label:'Pascal',       year:1970, type:'imperative', lineage:'C / Systems',    parents:['algol'],         desc:'Designed for teaching structured programming. Strong typing, clean syntax.',                               tried:false, comfortable:false },
+  { id:'cpp',         label:'C++',          year:1983, type:'systems',    lineage:'C / Systems',    parents:['c','simula'],    desc:'C with classes, templates, RAII. Enabled OOP in systems programming.',                                    tried:false, comfortable:false },
+  { id:'ada',         label:'Ada',          year:1980, type:'imperative', lineage:'C / Systems',    parents:['pascal'],        desc:'Safety-critical language. Required in aviation and defense. Named after Ada Lovelace.',                    tried:false, comfortable:false },
+  { id:'go',          label:'Go',           year:2009, type:'systems',    lineage:'C / Systems',    parents:['c'],             desc:'Google\'s answer to C++ complexity. Goroutines for concurrency. Simple, fast compile.',                    tried:false, comfortable:false },
+  { id:'rust',        label:'Rust',         year:2010, type:'systems',    lineage:'C / Systems',    parents:['c','cpp','ocaml'],desc:'Memory safety without GC via borrow checker. Systems-level speed + safety.',                             tried:false, comfortable:false },
+  { id:'java',        label:'Java',         year:1995, type:'oop',        lineage:'C / Systems',    parents:['cpp'],           desc:'"Write once, run anywhere." JVM, garbage collection, strong OOP. Enterprise standard.',                    tried:false, comfortable:false },
+  { id:'csharp',      label:'C#',           year:2000, type:'oop',        lineage:'C / Systems',    parents:['java','cpp'],    desc:'Microsoft\'s Java. .NET ecosystem. LINQ, async/await. Evolved to embrace FP.',                            tried:false, comfortable:false },
+  { id:'kotlin',      label:'Kotlin',       year:2011, type:'modern',     lineage:'C / Systems',    parents:['java','scala'],  desc:'JVM language. Null safety, coroutines. Official Android language since 2017.',                            tried:false, comfortable:false },
+  { id:'scala',       label:'Scala',        year:2004, type:'modern',     lineage:'C / Systems',    parents:['java','ml'],     desc:'Fusion of OOP + FP on JVM. Type inference, pattern matching. Apache Spark written in Scala.',             tried:false, comfortable:false },
+  { id:'typescript',  label:'TypeScript',   year:2012, type:'modern',     lineage:'C / Systems',    parents:['js','csharp'],   desc:'Typed superset of JavaScript. Structural typing. Dominant in large-scale web development.',               tried:false, comfortable:false },
+  { id:'swift',       label:'Swift',        year:2014, type:'modern',     lineage:'C / Systems',    parents:['objc','rust','haskell'], desc:'Apple\'s replacement for Obj-C. Value types, optionals, protocol-oriented programming.',           tried:false, comfortable:false },
+
+  // LISP / FUNCTIONAL
+  { id:'lisp',        label:'LISP',         year:1958, type:'functional', lineage:'LISP Family',    parents:[],                desc:'Second oldest high-level language. Invented recursion, GC, the REPL, and homoiconicity.',                  tried:false, comfortable:false },
+  { id:'scheme',      label:'Scheme',       year:1975, type:'functional', lineage:'LISP Family',    parents:['lisp'],          desc:'Minimalist LISP dialect. Tail-call optimisation, first-class continuations. CS education staple.',         tried:false, comfortable:false },
+  { id:'commonlisp',  label:'Common Lisp',  year:1984, type:'functional', lineage:'LISP Family',    parents:['lisp'],          desc:'Industrial LISP standard. Macros, CLOS object system, dynamic typing. Still in production.',               tried:false, comfortable:false },
+  { id:'clojure',     label:'Clojure',      year:2007, type:'functional', lineage:'LISP Family',    parents:['lisp'],          desc:'LISP for the JVM. Immutable data structures, STM concurrency, seamless Java interop.',                    tried:false, comfortable:false },
+  { id:'racket',      label:'Racket',       year:1994, type:'functional', lineage:'LISP Family',    parents:['scheme'],        desc:'Language-oriented programming. Used to build new languages. Grew from Scheme.',                          tried:false, comfortable:false },
+
+  // ML / TYPE THEORY
+  { id:'ml',          label:'ML',           year:1973, type:'functional', lineage:'ML / Types',     parents:[],                desc:'Meta Language. Pioneered Hindley-Milner type inference and pattern matching.',                            tried:false, comfortable:false },
+  { id:'sml',         label:'Standard ML',  year:1983, type:'functional', lineage:'ML / Types',     parents:['ml'],            desc:'Formal ML specification. Modules, functors. Used in proof assistants and compilers.',                    tried:false, comfortable:false },
+  { id:'ocaml',       label:'OCaml',        year:1996, type:'functional', lineage:'ML / Types',     parents:['ml','sml'],      desc:'ML with objects and efficient native compilation. Used at Jane Street. Influenced Rust.',                 tried:false, comfortable:false },
+  { id:'haskell',     label:'Haskell',      year:1990, type:'functional', lineage:'ML / Types',     parents:['ml'],            desc:'Pure functional, lazy evaluation, monads, typeclasses. Perpetually influences production languages.',     tried:false, comfortable:false },
+  { id:'fsharp',      label:'F#',           year:2005, type:'functional', lineage:'ML / Types',     parents:['ocaml'],         desc:'OCaml-inspired on .NET. Discriminated unions, computation expressions, type providers.',                  tried:false, comfortable:false },
+  { id:'elm',         label:'Elm',          year:2012, type:'functional', lineage:'ML / Types',     parents:['haskell'],       desc:'Purely functional UI language. The Elm Architecture inspired Redux. No runtime exceptions.',             tried:false, comfortable:false },
+  { id:'purescript',  label:'PureScript',   year:2013, type:'functional', lineage:'ML / Types',     parents:['haskell'],       desc:'Strongly-typed Haskell-like that compiles to JavaScript. Row polymorphism, strict evaluation.',          tried:false, comfortable:false },
+  { id:'reason',      label:'ReasonML',     year:2016, type:'modern',     lineage:'ML / Types',     parents:['ocaml'],         desc:'OCaml with JS-friendly syntax. Compiles to JS via BuckleScript/Melange.',                               tried:false, comfortable:false },
+
+  // OOP / SIMULA
+  { id:'simula',      label:'Simula',       year:1967, type:'oop',        lineage:'OOP Family',     parents:[],                desc:'Invented classes, objects, and inheritance for simulation. The direct ancestor of OOP.',                 tried:false, comfortable:false },
+  { id:'smalltalk',   label:'Smalltalk',    year:1972, type:'oop',        lineage:'OOP Family',     parents:['simula'],        desc:'Pure OOP — everything is an object. Invented the GUI, MVC, and live programming.',                      tried:false, comfortable:false },
+  { id:'objc',        label:'Objective-C',  year:1984, type:'oop',        lineage:'OOP Family',     parents:['c','smalltalk'], desc:'C with Smalltalk-style messaging. Apple\'s primary language for 30 years. Dynamic dispatch.',           tried:false, comfortable:false },
+  { id:'self',        label:'Self',         year:1987, type:'oop',        lineage:'OOP Family',     parents:['smalltalk'],     desc:'Prototype-based OOP (no classes). Directly inspired JavaScript\'s prototype model and V8\'s JIT.',     tried:false, comfortable:false },
+  { id:'ruby',        label:'Ruby',         year:1995, type:'scripting',  lineage:'OOP Family',     parents:['smalltalk','perl'],desc:'Designed for programmer happiness. Pure OOP, everything is an object. Rails shaped web development.',   tried:false, comfortable:false },
+
+  // SCRIPTING / WEB
+  { id:'perl',        label:'Perl',         year:1987, type:'scripting',  lineage:'Scripting / Web',parents:['c'],             desc:'"Practical Extraction & Report Language." Regex powerhouse, sysadmin glue. TMTOWTDI.',                  tried:false, comfortable:false },
+  { id:'python',      label:'Python',       year:1991, type:'scripting',  lineage:'Scripting / Web',parents:['c','perl'],      desc:'Readability first. Multi-paradigm. Dominant language for AI, ML, and data science.',                    tried:false, comfortable:false },
+  { id:'php',         label:'PHP',          year:1994, type:'scripting',  lineage:'Scripting / Web',parents:['perl'],          desc:'Hypertext Preprocessor. Embedded in HTML. Powers ~75% of the web including WordPress.',                tried:false, comfortable:false },
+  { id:'js',          label:'JavaScript',   year:1995, type:'scripting',  lineage:'Scripting / Web',parents:['c','self','perl'],desc:'Created in 10 days for Netscape. Prototype-based OOP. The only language native to browsers.',           tried:false, comfortable:false },
+  { id:'lua',         label:'Lua',          year:1993, type:'scripting',  lineage:'Scripting / Web',parents:['c'],             desc:'Lightweight embeddable scripting. Used in games (WoW, Roblox), config, and embedded systems.',         tried:false, comfortable:false },
+
+  // ERLANG / ACTOR
+  { id:'erlang',      label:'Erlang',       year:1986, type:'functional', lineage:'Actor / Concurrent', parents:[],            desc:'Built for telecom fault tolerance. Actor model, hot code reloading, "let it crash" philosophy.',       tried:false, comfortable:false },
+  { id:'elixir',      label:'Elixir',       year:2011, type:'modern',     lineage:'Actor / Concurrent', parents:['erlang','ruby'], desc:'Ruby-like syntax on the BEAM VM. Pattern matching, macros, Phoenix framework.',                   tried:false, comfortable:false },
+
+  // LOGIC
+  { id:'fortran',     label:'FORTRAN',      year:1957, type:'imperative', lineage:'Early / Logic',  parents:[],                desc:'First high-level language. Designed for scientific computing. Still used in HPC today.',               tried:false, comfortable:false },
+  { id:'cobol',       label:'COBOL',        year:1959, type:'imperative', lineage:'Early / Logic',  parents:['fortran'],       desc:'Designed for business data processing. English-like syntax. Still runs trillions in transactions.',    tried:false, comfortable:false },
+  { id:'prolog',      label:'Prolog',       year:1972, type:'functional', lineage:'Early / Logic',  parents:[],                desc:'Logic programming language. Declare facts and rules; query conclusions. AI and NLP uses.',            tried:false, comfortable:false },
+  { id:'sql',         label:'SQL',          year:1974, type:'imperative', lineage:'Early / Logic',  parents:['cobol'],         desc:'Structured Query Language. Declarative relational data queries. Still the lingua franca of databases.', tried:false, comfortable:false },
+
+  // ARRAY / NOTATION
+  { id:'apl',         label:'APL',          year:1966, type:'functional', lineage:'Array / Notation', parents:[],                desc:'A Programming Language. Iverson\'s mathematical notation made executable. Array-first, symbolic, terse. Grandmother of all array languages.', tried:false, comfortable:false },
+  { id:'matlab',      label:'MATLAB',       year:1984, type:'imperative', lineage:'Array / Notation', parents:['fortran'],       desc:'Matrix Laboratory. Array-first scientific computing. Dominant in engineering and numerical analysis. Drew on APL\'s array worldview.', tried:false, comfortable:false },
+  { id:'j',           label:'J',            year:1990, type:'functional', lineage:'Array / Notation', parents:['apl'],           desc:'Iverson\'s redesign of APL using ASCII. Tacit (point-free) programming, rank polymorphism. Distilled APL to its mathematical core.', tried:false, comfortable:false },
+  { id:'k',           label:'K',            year:1993, type:'functional', lineage:'Array / Notation', parents:['apl','j'],       desc:'Arthur Whitney\'s terse array language. Extreme performance, minimal syntax. Foundation of financial data systems.', tried:false, comfortable:false },
+  { id:'q',           label:'Q / kdb+',     year:2003, type:'functional', lineage:'Array / Notation', parents:['k'],             desc:'K with an English-friendly layer. kdb+ is the dominant time-series database in high-frequency trading.', tried:false, comfortable:false },
+  { id:'r',           label:'R',            year:1993, type:'scripting',  lineage:'Array / Notation', parents:['fortran','apl'], desc:'Statistical computing language. Vectorised operations inherited from APL via S. Dominant in data science and academia.', tried:false, comfortable:false },
+];
+
+const DEFAULT_LINEAGE_ORDER = [
+  'Early / Logic',
+  'Array / Notation',
+  'C / Systems',
+  'LISP Family',
+  'ML / Types',
+  'OOP Family',
+  'Scripting / Web',
+  'Actor / Concurrent',
+];
+
+const TYPE_COLORS = {
+  systems:    '#3b9eff',
+  imperative: '#ffaa33',
+  functional: '#cc66ff',
+  scripting:  '#33dd88',
+  oop:        '#ffcc55',
+  modern:     '#ff6633',
+};
+
+// ═══════════════════════════════════════════════════════
+//  STATE & STORAGE
+// ═══════════════════════════════════════════════════════
+let languages = [];
+let selectedId = null;
+let activeFilter = 'all';
+let searchQuery = '';
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem('lang-tree-data');
+    if (saved) {
+      languages = JSON.parse(saved);
+      // Migration: add any new default languages not yet in saved data
+      // Match by id OR label+year so user-added duplicates are detected
+      let changed = false;
+      DEFAULT_LANGUAGES.forEach(def => {
+        const exists = languages.find(l =>
+          l.id === def.id ||
+          (l.label.trim().toLowerCase() === def.label.trim().toLowerCase() && String(l.year) === String(def.year))
+        );
+        if (!exists) {
+          languages.push(JSON.parse(JSON.stringify(def)));
+          changed = true;
+        }
+      });
+      if (changed) saveData();
+    } else {
+      languages = JSON.parse(JSON.stringify(DEFAULT_LANGUAGES));
+      saveData();
+    }
+  } catch(e) {
+    languages = JSON.parse(JSON.stringify(DEFAULT_LANGUAGES));
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('lang-tree-data', JSON.stringify(languages));
+  } catch(e) { console.warn('localStorage unavailable'); }
+}
+
+function getLang(id) { return languages.find(l => l.id === id); }
+
+function updateStats() {
+  const tried = languages.filter(l => l.tried || l.comfortable).length;
+  const comfortable = languages.filter(l => l.comfortable).length;
+  document.getElementById('stat-tried-n').textContent = tried;
+  document.getElementById('stat-comfortable-n').textContent = comfortable;
+  document.getElementById('stat-total-n').textContent = languages.length;
+}
+
+// ═══════════════════════════════════════════════════════
+//  TREE RENDERING
+// ═══════════════════════════════════════════════════════
+function buildLineages() {
+  const map = {};
+  languages.forEach(l => {
+    if (!map[l.lineage]) map[l.lineage] = [];
+    map[l.lineage].push(l);
+  });
+
+  // Order lineages: known order first, then alphabetical for new ones
+  const ordered = [];
+  DEFAULT_LINEAGE_ORDER.forEach(name => { if (map[name]) ordered.push(name); });
+  Object.keys(map).forEach(name => { if (!ordered.includes(name)) ordered.push(name); });
+
+  return ordered.map(name => {
+    const members = map[name];
+    // Build tiers via topological sort within lineage
+    const tiers = buildTiers(members);
+    return { name, members, tiers };
+  });
+}
+
+function buildTiers(members) {
+  const ids = new Set(members.map(l => l.id));
+  const placed = new Set();
+  const tiers = [];
+
+  // Roots: members whose parents are all outside this lineage
+  let remaining = [...members];
+
+  // BFS-style tiering
+  let maxIter = members.length + 2;
+  while (remaining.length > 0 && maxIter-- > 0) {
+    const tier = remaining.filter(l => {
+      const localParents = (l.parents || []).filter(p => ids.has(p));
+      return localParents.every(p => placed.has(p));
+    });
+    if (tier.length === 0) {
+      // break cycles — just dump the rest
+      tier.push(...remaining);
+    }
+    tiers.push(tier.sort((a,b) => a.year - b.year));
+    tier.forEach(l => placed.add(l.id));
+    remaining = remaining.filter(l => !placed.has(l.id));
+  }
+
+  return tiers;
+}
+
+function renderTree() {
+  const container = document.getElementById('tree-rows');
+  container.innerHTML = '';
+
+  const lineages = buildLineages();
+
+  lineages.forEach((lineage, li) => {
+    if (li > 0) {
+      const div = document.createElement('div');
+      div.className = 'lineage-divider';
+      container.appendChild(div);
+    }
+
+    const row = document.createElement('div');
+    row.className = 'lineage-row';
+
+    // Label
+    const lbl = document.createElement('div');
+    lbl.className = 'lineage-label';
+    const lineageColor = getLineageColor(lineage);
+    lbl.innerHTML = `<div class="l-name" style="color:${lineageColor}">${lineage.name}</div>`;
+    row.appendChild(lbl);
+
+    // Track
+    const track = document.createElement('div');
+    track.className = 'lineage-track';
+
+    // Tiers
+    const tiersEl = document.createElement('div');
+    tiersEl.className = 'tiers-flex';
+
+    const NODE_W = 112, NODE_H = 54, TIER_GAP = 72, NODE_GAP = 18;
+
+    // Render node elements and track positions
+    const posMap = {};
+
+    lineage.tiers.forEach(tier => {
+      const col = document.createElement('div');
+      col.className = 'tier-col';
+      tier.forEach(lang => {
+        col.appendChild(makeNodeEl(lang));
+      });
+      tiersEl.appendChild(col);
+    });
+
+    track.appendChild(tiersEl);
+    row.appendChild(track);
+    container.appendChild(row);
+
+    // Draw connectors after layout
+    setTimeout(() => {
+      const trackRect = tiersEl.getBoundingClientRect();
+      const cols = tiersEl.querySelectorAll('.tier-col');
+
+      lineage.tiers.forEach((tier, ti) => {
+        const col = cols[ti];
+        if (!col) return;
+        const nodes = col.querySelectorAll('.lang-node');
+        tier.forEach((lang, ni) => {
+          const el = nodes[ni];
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          posMap[lang.id] = {
+            x: r.left - trackRect.left,
+            y: r.top  - trackRect.top,
+            w: r.width, h: r.height,
+          };
+        });
+      });
+
+      drawConnectors(track, tiersEl, lineage, posMap);
+    }, 80);
+  });
+
+  updateStats();
+}
+
+function getLineageColor(lineage) {
+  const types = lineage.members.map(l => l.type);
+  const counts = {};
+  types.forEach(t => counts[t] = (counts[t]||0)+1);
+  const dominant = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+  return TYPE_COLORS[dominant] || '#888';
+}
+
+function makeNodeEl(lang) {
+  const color = TYPE_COLORS[lang.type] || '#888';
+  const status = lang.comfortable ? 'comfortable' : (lang.tried ? 'tried' : 'untried');
+
+  const el = document.createElement('div');
+  el.className = `lang-node ${status}`;
+  el.dataset.id = lang.id;
+  el.style.setProperty('--type-color', color);
+
+  el.innerHTML = `
+    <div class="node-bg"></div>
+    <div class="node-content">
+      <div class="node-name">${lang.label}</div>
+      <div class="node-year">${lang.year}</div>
+    </div>
+    <div class="node-badge"></div>
+  `;
+
+  // Tooltip
+  el.addEventListener('mouseenter', e => showTooltip(e, lang));
+  el.addEventListener('mousemove',  e => moveTooltip(e));
+  el.addEventListener('mouseleave', hideTooltip);
+
+  // Click: cycle status
+  el.addEventListener('click', async () => {
+    const l = getLang(lang.id);
+    if (!l) return;
+    if (!l.tried && !l.comfortable) { l.tried = true; l.comfortable = false; }
+    else if (l.tried && !l.comfortable) { l.tried = false; l.comfortable = true; }
+    else { l.tried = false; l.comfortable = false; }
+    saveData();
+    renderTree();
+    renderCatList();
+    updateStats();
+  });
+
+  return el;
+}
+
+function drawConnectors(track, tiersEl, lineage, posMap) {
+  const existing = track.querySelector('svg.connectors');
+  if (existing) existing.remove();
+
+  const tr = tiersEl.getBoundingClientRect();
+  const svgEl = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svgEl.classList.add('connectors');
+  svgEl.setAttribute('viewBox', `0 0 ${tr.width} ${tr.height + 60}`);
+  svgEl.style.cssText = `position:absolute;top:0;left:0;width:${tr.width}px;height:${tr.height+60}px;overflow:visible;pointer-events:none;z-index:1;`;
+
+  const lineageIds = new Set(lineage.members.map(l => l.id));
+  const drawnEdges = new Set();
+
+  lineage.members.forEach(lang => {
+    (lang.parents || []).forEach(pid => {
+      if (!lineageIds.has(pid)) return;
+      const edgeKey = `${pid}->${lang.id}`;
+      if (drawnEdges.has(edgeKey)) return;
+      drawnEdges.add(edgeKey);
+
+      const a = posMap[pid], b = posMap[lang.id];
+      if (!a || !b) return;
+
+      const color = TYPE_COLORS[lang.type] || '#888';
+
+      const x1 = a.x + a.w, y1 = a.y + a.h/2;
+      const x2 = b.x,       y2 = b.y + b.h/2;
+      const mx = (x1 + x2) / 2;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d', `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+      path.setAttribute('fill','none');
+      path.setAttribute('stroke', color);
+      path.setAttribute('stroke-width','1.5');
+      path.setAttribute('opacity','0.3');
+      path.setAttribute('stroke-linecap','round');
+
+      // Arrowhead
+      const arrow = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      arrow.setAttribute('points', `${x2},${y2} ${x2-7},${y2-3.5} ${x2-7},${y2+3.5}`);
+      arrow.setAttribute('fill', color);
+      arrow.setAttribute('opacity','0.45');
+
+      // Animate
+      const len = path.getTotalLength ? path.getTotalLength() : 200;
+      path.style.strokeDasharray = len;
+      path.style.strokeDashoffset = len;
+      path.style.transition = `stroke-dashoffset 0.9s cubic-bezier(0.4,0,0.2,1) ${Math.random()*0.3}s`;
+
+      svgEl.appendChild(path);
+      svgEl.appendChild(arrow);
+      setTimeout(() => { path.style.strokeDashoffset = '0'; }, 60);
+    });
+  });
+
+  track.insertBefore(svgEl, track.firstChild);
+}
+
+// ═══════════════════════════════════════════════════════
+//  TOOLTIP
+// ═══════════════════════════════════════════════════════
+const tooltip = document.getElementById('tooltip');
+
+function showTooltip(e, lang) {
+  const color = TYPE_COLORS[lang.type] || '#888';
+  const statusText = lang.comfortable ? '★ Comfortable' : (lang.tried ? '● Tried' : 'Not yet tried');
+  const statusColor = lang.comfortable ? 'var(--gold)' : (lang.tried ? 'rgba(184,204,216,0.8)' : 'var(--text-dim)');
+
+  document.getElementById('tip-name').textContent = lang.label;
+  document.getElementById('tip-name').style.color = color;
+  document.getElementById('tip-meta').textContent = `${lang.year}  ·  ${lang.type}  ·  ${lang.lineage}`;
+  document.getElementById('tip-desc').textContent = lang.desc || '';
+  document.getElementById('tip-status').innerHTML = `<span style="color:${statusColor}">${statusText}</span> <span style="color:var(--text-dim);font-size:10px"> — click to cycle</span>`;
+
+  tooltip.classList.add('show');
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const x = e.clientX + 16, y = e.clientY - 10;
+  const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+  tooltip.style.left = Math.min(x, window.innerWidth - tw - 8) + 'px';
+  tooltip.style.top  = Math.max(8, Math.min(y, window.innerHeight - th - 8)) + 'px';
+}
+function hideTooltip() { tooltip.classList.remove('show'); }
+
+// ═══════════════════════════════════════════════════════
+//  CATALOGUE
+// ═══════════════════════════════════════════════════════
+function getFilteredLangs() {
+  let list = [...languages];
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(l => l.label.toLowerCase().includes(q) || l.lineage.toLowerCase().includes(q) || (l.desc||'').toLowerCase().includes(q));
+  }
+  if (activeFilter === 'comfortable') list = list.filter(l => l.comfortable);
+  else if (activeFilter === 'tried')  list = list.filter(l => l.tried && !l.comfortable);
+  else if (activeFilter === 'untried') list = list.filter(l => !l.tried && !l.comfortable);
+  list.sort((a,b) => a.year - b.year || a.label.localeCompare(b.label));
+  return list;
+}
+
+function renderCatList() {
+  const listEl = document.getElementById('cat-list');
+  const list = getFilteredLangs();
+  listEl.innerHTML = '';
+
+  if (list.length === 0) {
+    listEl.innerHTML = '<div class="empty-list">No languages match your filter.</div>';
+    return;
+  }
+
+  list.forEach(lang => {
+    const color = TYPE_COLORS[lang.type] || '#888';
+    const statusIcon = lang.comfortable ? '★' : (lang.tried ? '●' : '○');
+    const statusColor = lang.comfortable ? 'var(--gold)' : (lang.tried ? 'rgba(184,204,216,0.7)' : 'var(--text-dim)');
+
+    const item = document.createElement('div');
+    item.className = 'cat-list-item' + (selectedId === lang.id ? ' selected' : '');
+    item.dataset.id = lang.id;
+    item.innerHTML = `
+      <div class="cli-color" style="background:${color}"></div>
+      <div class="cli-info">
+        <div class="cli-name">${lang.label}</div>
+        <div class="cli-meta">${lang.year} · ${lang.lineage}</div>
+      </div>
+      <div class="cli-status" style="color:${statusColor}">${statusIcon}</div>
+    `;
+    item.addEventListener('click', () => {
+      selectedId = lang.id;
+      renderCatList();
+      renderEditPanel(lang.id);
+    });
+    listEl.appendChild(item);
+  });
+}
+
+function renderEditPanel(id) {
+  const editEl = document.getElementById('cat-edit');
+  editEl.classList.remove('empty');
+
+  const lang = getLang(id);
+  if (!lang) {
+    editEl.classList.add('empty');
+    editEl.innerHTML = '<span>← Select a language to edit</span>';
+    return;
+  }
+
+  const color = TYPE_COLORS[lang.type] || '#888';
+  const allLineages = [...new Set(languages.map(l => l.lineage))].sort();
+  const lineageOptions = allLineages.map(ln => `<option value="${ln}"${ln===lang.lineage?' selected':''}>${ln}</option>`).join('');
+  const typeOptions = Object.keys(TYPE_COLORS).map(t => `<option value="${t}"${t===lang.type?' selected':''}>${t}</option>`).join('');
+
+  // Parents: all other languages sorted by year
+  const otherLangs = languages.filter(l => l.id !== id).sort((a,b) => a.year - b.year);
+  const parentsHtml = otherLangs.map(l => `
+    <div class="parent-option">
+      <input type="checkbox" id="p-${l.id}" value="${l.id}" ${(lang.parents||[]).includes(l.id)?'checked':''}>
+      <label for="p-${l.id}">${l.label}</label>
+      <span class="po-year">${l.year}</span>
+    </div>`).join('');
+
+  editEl.innerHTML = `
+    <div class="edit-form">
+      <h2 style="color:${color}">${lang.label}</h2>
+
+      <div class="form-row-inline">
+        <div class="form-row">
+          <label>Name</label>
+          <input id="ef-label" type="text" value="${escHtml(lang.label)}">
+        </div>
+        <div class="form-row">
+          <label>Year</label>
+          <input id="ef-year" type="number" value="${lang.year}" min="1940" max="2030">
+        </div>
+      </div>
+
+      <div class="form-row-inline">
+        <div class="form-row">
+          <label>Type / Paradigm</label>
+          <select id="ef-type">${typeOptions}</select>
+        </div>
+        <div class="form-row">
+          <label>Lineage Group</label>
+          <select id="ef-lineage">
+            ${lineageOptions}
+            <option value="__new__">+ New lineage…</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row" id="new-lineage-row" style="display:none">
+        <label>New Lineage Name</label>
+        <input id="ef-new-lineage" type="text" placeholder="e.g. Quantum / Experimental">
+      </div>
+
+      <div class="form-row">
+        <label>Description</label>
+        <textarea id="ef-desc">${escHtml(lang.desc||'')}</textarea>
+      </div>
+
+      <div class="form-row">
+        <label>Parents (languages this evolved from)</label>
+        <div class="parents-select" id="ef-parents">${parentsHtml}</div>
+      </div>
+
+      <div class="form-row">
+        <label>Your Experience</label>
+        <div class="status-toggles">
+          <button class="status-toggle ${lang.tried && !lang.comfortable ? 'on-tried':''}" id="ef-tried">● Tried</button>
+          <button class="status-toggle ${lang.comfortable ? 'on-comfortable':''}" id="ef-comfortable">★ Comfortable</button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn primary" id="ef-save">Save Changes</button>
+        <button class="btn danger" id="ef-delete">Delete Language</button>
+      </div>
+    </div>
+  `;
+
+  // Lineage new
+  document.getElementById('ef-lineage').addEventListener('change', e => {
+    document.getElementById('new-lineage-row').style.display = e.target.value === '__new__' ? '' : 'none';
+  });
+
+  // Status toggles (mutually exclusive with nuance: comfortable implies tried)
+  document.getElementById('ef-tried').addEventListener('click', function() {
+    lang.tried = !lang.tried;
+    if (!lang.tried) lang.comfortable = false;
+    this.classList.toggle('on-tried', lang.tried && !lang.comfortable);
+    document.getElementById('ef-comfortable').classList.toggle('on-comfortable', lang.comfortable);
+  });
+  document.getElementById('ef-comfortable').addEventListener('click', function() {
+    lang.comfortable = !lang.comfortable;
+    if (lang.comfortable) lang.tried = false;
+    this.classList.toggle('on-comfortable', lang.comfortable);
+    document.getElementById('ef-tried').classList.toggle('on-tried', lang.tried && !lang.comfortable);
+  });
+
+  // Save
+  document.getElementById('ef-save').addEventListener('click', async () => {
+    const newLineageSel = document.getElementById('ef-lineage').value;
+    const newLineageName = newLineageSel === '__new__'
+      ? (document.getElementById('ef-new-lineage').value.trim() || lang.lineage)
+      : newLineageSel;
+
+    const checkedParents = [...document.querySelectorAll('#ef-parents input:checked')].map(i => i.value);
+
+    lang.label   = document.getElementById('ef-label').value.trim() || lang.label;
+    lang.year    = parseInt(document.getElementById('ef-year').value) || lang.year;
+    lang.type    = document.getElementById('ef-type').value;
+    lang.lineage = newLineageName;
+    lang.desc    = document.getElementById('ef-desc').value.trim();
+    lang.parents = checkedParents;
+
+    saveData();
+    renderTree();
+    renderCatList();
+    renderEditPanel(lang.id);
+    updateStats();
+  });
+
+  // Delete
+  document.getElementById('ef-delete').addEventListener('click', () => {
+    showModal(`Delete "${lang.label}"?`,
+      `<p style="font-size:13px;line-height:1.6;color:var(--text)">This will permanently remove <strong>${lang.label}</strong> from the catalogue and unlink it as a parent from other languages.<br><br>This cannot be undone.</p>`,
+      [{label:'Delete', cls:'btn danger', action: async () => {
+        languages = languages.filter(l => l.id !== id);
+        languages.forEach(l => { l.parents = (l.parents||[]).filter(p => p !== id); });
+        selectedId = null;
+        saveData();
+        hideModal();
+        renderTree();
+        renderCatList();
+        document.getElementById('cat-edit').classList.add('empty');
+        document.getElementById('cat-edit').innerHTML = '<span>← Select a language to edit</span>';
+        updateStats();
+      }},
+      {label:'Cancel', cls:'btn', action: hideModal}]
+    );
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  ADD NEW LANGUAGE
+// ═══════════════════════════════════════════════════════
+function showAddLanguageModal() {
+  const allLineages = [...new Set(languages.map(l => l.lineage))].sort();
+  const lineageOptions = allLineages.map(ln => `<option value="${ln}">${ln}</option>`).join('');
+  const typeOptions = Object.keys(TYPE_COLORS).map(t => `<option value="${t}">${t}</option>`).join('');
+
+  showModal('Add New Language', `
+    <div class="edit-form">
+      <div class="form-row-inline">
+        <div class="form-row">
+          <label>Name</label>
+          <input id="add-label" type="text" placeholder="e.g. Zig">
+        </div>
+        <div class="form-row">
+          <label>Year</label>
+          <input id="add-year" type="number" placeholder="2015" min="1940" max="2030">
+        </div>
+      </div>
+      <div class="form-row-inline">
+        <div class="form-row">
+          <label>Type</label>
+          <select id="add-type">${typeOptions}</select>
+        </div>
+        <div class="form-row">
+          <label>Lineage</label>
+          <select id="add-lineage">
+            ${lineageOptions}
+            <option value="__new__">+ New lineage…</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" id="add-new-lineage-row" style="display:none">
+        <label>New Lineage Name</label>
+        <input id="add-new-lineage" type="text" placeholder="e.g. Quantum / Experimental">
+      </div>
+      <div class="form-row">
+        <label>Description</label>
+        <textarea id="add-desc" placeholder="A brief description of this language's significance…"></textarea>
+      </div>
+    </div>
+  `,
+  [{label:'Add Language', cls:'btn primary', action: async () => {
+    const label = document.getElementById('add-label').value.trim();
+    if (!label) { alert('Please enter a name.'); return; }
+    const lineageSel = document.getElementById('add-lineage').value;
+    const lineageName = lineageSel === '__new__'
+      ? (document.getElementById('add-new-lineage').value.trim() || 'Other')
+      : lineageSel;
+
+    const id = label.toLowerCase().replace(/[^a-z0-9]/g,'') + '_' + Date.now();
+    const newLang = {
+      id, label,
+      year:    parseInt(document.getElementById('add-year').value) || new Date().getFullYear(),
+      type:    document.getElementById('add-type').value,
+      lineage: lineageName,
+      parents: [],
+      desc:    document.getElementById('add-desc').value.trim(),
+      tried:   false, comfortable: false,
+    };
+    languages.push(newLang);
+    saveData();
+    hideModal();
+    renderTree();
+    selectedId = id;
+    renderCatList();
+    renderEditPanel(id);
+    updateStats();
+  }},
+  {label:'Cancel', cls:'btn', action: hideModal}]);
+
+  document.getElementById('add-lineage').addEventListener('change', e => {
+    document.getElementById('add-new-lineage-row').style.display = e.target.value === '__new__' ? '' : 'none';
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════════════════════════
+function showModal(title, bodyHtml, actions=[]) {
+  document.getElementById('modal-title').textContent = title;
+  const body = document.getElementById('modal-body');
+  body.innerHTML = bodyHtml;
+
+  const actionsEl = document.createElement('div');
+  actionsEl.style.cssText = 'display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)';
+  actions.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = a.cls || 'btn';
+    btn.textContent = a.label;
+    btn.addEventListener('click', a.action);
+    actionsEl.appendChild(btn);
+  });
+  body.appendChild(actionsEl);
+
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function hideModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('tree-view').classList.toggle('active', tab === 'tree');
+    document.getElementById('catalogue-view').classList.toggle('active', tab === 'catalogue');
+    if (tab === 'catalogue') renderCatList();
+  });
+});
+
+// ═══════════════════════════════════════════════════════
+//  CATALOGUE CONTROLS
+// ═══════════════════════════════════════════════════════
+document.getElementById('cat-search').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderCatList();
+});
+
+document.querySelectorAll('.filter-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // set color
+    activeFilter = btn.dataset.filter;
+    renderCatList();
+  });
+});
+
+// Color filter pills on activation
+function styleFilterPills() {
+  const colors = { comfortable:'var(--gold)', tried:'rgba(184,204,216,0.8)', untried:'var(--text-dim)', all:'var(--text-bright)' };
+  document.querySelectorAll('.filter-pill').forEach(btn => {
+    const active = btn.classList.contains('active');
+    const c = colors[btn.dataset.filter] || 'var(--text)';
+    btn.style.background = active ? c : 'none';
+    btn.style.borderColor = active ? c : 'var(--border)';
+    btn.style.color = active ? '#000' : 'var(--text-dim)';
+  });
+}
+// Re-style on filter change
+document.querySelectorAll('.filter-pill').forEach(btn => {
+  btn.addEventListener('click', styleFilterPills);
+});
+
+document.getElementById('btn-add-lang').addEventListener('click', showAddLanguageModal);
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) hideModal();
+});
+
+// ═══════════════════════════════════════════════════════
+//  THEME TOGGLE
+// ═══════════════════════════════════════════════════════
+function applyTheme(light) {
+  document.body.classList.toggle('light', light);
+  document.getElementById('btn-theme').textContent = light ? '🌑' : '🌙';
+  localStorage.setItem('lang-tree-theme', light ? 'light' : 'dark');
+}
+
+document.getElementById('btn-theme').addEventListener('click', () => {
+  applyTheme(!document.body.classList.contains('light'));
+});
+
+// ═══════════════════════════════════════════════════════
+//  EXPORT
+// ═══════════════════════════════════════════════════════
+document.getElementById('btn-export').addEventListener('click', () => {
+  const payload = JSON.stringify(languages, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'lang-tree-catalogue.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ═══════════════════════════════════════════════════════
+//  IMPORT
+// ═══════════════════════════════════════════════════════
+document.getElementById('btn-import').addEventListener('click', () => {
+  document.getElementById('import-file-input').click();
+});
+
+document.getElementById('import-file-input').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!Array.isArray(imported)) throw new Error('Expected an array of languages.');
+      // Validate basic shape
+      imported.forEach(l => {
+        if (!l.id || !l.label) throw new Error(`Entry missing id or label: ${JSON.stringify(l)}`);
+      });
+      showModal('Import Catalogue', `
+        <p style="font-size:13px;line-height:1.7;color:var(--text)">
+          Found <strong style="color:var(--text-bright)">${imported.length} languages</strong> in the file.<br><br>
+          How would you like to import?
+        </p>
+      `, [
+        { label: 'Replace all', cls: 'btn danger', action: () => {
+          languages = imported;
+          saveData(); hideModal(); selectedId = null;
+          renderTree(); renderCatList(); updateStats();
+          document.getElementById('cat-edit').classList.add('empty');
+          document.getElementById('cat-edit').innerHTML = '<span>← Select a language to edit</span>';
+        }},
+        { label: 'Merge (keep existing)', cls: 'btn', action: () => {
+          // Match by id first, then fall back to label+year to catch manually-added duplicates
+          const findMatch = (l) => {
+            const byId = languages.find(e => e.id === l.id);
+            if (byId) return byId;
+            return languages.find(e =>
+              e.label.trim().toLowerCase() === l.label.trim().toLowerCase() &&
+              String(e.year) === String(l.year)
+            );
+          };
+          const matched = new Set();
+          imported.forEach(l => {
+            const existing = findMatch(l);
+            if (existing) {
+              // Preserve user's status; update everything else if the incoming entry is a "canonical" id
+              existing.tried = l.tried !== undefined ? l.tried : existing.tried;
+              existing.comfortable = l.comfortable !== undefined ? l.comfortable : existing.comfortable;
+              matched.add(existing.id);
+            } else {
+              languages.push(l);
+            }
+          });
+          saveData(); hideModal();
+          renderTree(); renderCatList(); updateStats();
+        }},
+        { label: 'Cancel', cls: 'btn', action: hideModal },
+      ]);
+    } catch(err) {
+      showModal('Import Failed', `<p style="font-size:13px;color:#e74c3c">Could not parse file:<br><code>${err.message}</code></p>`,
+        [{ label: 'OK', cls: 'btn', action: hideModal }]);
+    }
+    // Reset so same file can be re-imported
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+// ═══════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+(() => {
+  // Restore theme
+  const savedTheme = localStorage.getItem('lang-tree-theme');
+  if (savedTheme === 'light') applyTheme(true);
+
+  loadData();
+  renderTree();
+  updateStats();
+  styleFilterPills();
+})();
+</script>
+</body>
+</html>
